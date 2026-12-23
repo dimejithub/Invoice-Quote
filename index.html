@@ -901,3 +901,26 @@ function resetAll(){
   load();loadHist();fillInputs();renderEditor();render();renderHistory();
 })();
 </script>
+<script>
+/* IQS_PREFILL_LOADER: opens the app pre-filled from #load=<base64 JSON of the document>.
+   Only the document (client, period, number, line items) is loaded; your saved
+   details and bank info stay from this device's own storage. */
+(function(){
+  try{
+    var m=(location.hash||"").match(/^#load=(.+)$/);
+    if(!m) return;
+    var b64=m[1].replace(/-/g,'+').replace(/_/g,'/');
+    var json=decodeURIComponent(escape(atob(b64)));
+    var d=JSON.parse(json);
+    if(d && typeof d==="object" && typeof defaultDoc==="function"){
+      doc=Object.assign(defaultDoc(), d);
+      if(typeof setMode==="function") setMode(doc.mode||"invoice");
+      if(typeof fillInputs==="function") fillInputs();
+      if(typeof renderEditor==="function") renderEditor();
+      if(typeof render==="function") render();
+      if(typeof save==="function") save();
+      history.replaceState(null,"",location.pathname+location.search);
+    }
+  }catch(e){}
+})();
+</script>
